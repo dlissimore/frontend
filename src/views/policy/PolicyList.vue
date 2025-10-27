@@ -9,6 +9,19 @@
       >
         <span class="fa fa-plus"></span> {{ $t('message.create_policy') }}
       </b-button>
+
+      <b-button
+        id="rerun-portfolio-evaluation-button"
+        size="md"
+        variant="outline-primary"
+        @click="rerunPortfolioEvaluation()"
+        v-permission="PERMISSIONS.PORTFOLIO_MANAGEMENT"
+      >
+        <span class="fa fa-refresh"></span> {{ $t('message.rerun_evaluation') }}
+      </b-button>
+      <b-tooltip target="rerun-portfolio-evaluation-button" triggers="hover focus">{{
+        $t('message.rerun_portfolio_evaluation_tooltip')
+      }}</b-tooltip>
     </div>
     <bootstrap-table
       ref="table"
@@ -69,6 +82,14 @@ export default {
     refreshTable: function () {
       this.$refs.table.refresh({
         silent: true,
+      });
+    },
+    rerunPortfolioEvaluation: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_POLICY}/portfolio/evaluate`;
+      this.axios.post(url).then((response) => {
+        this.$toastr.s(this.$t('message.policy_evaluation_requested'));
+      }).catch((error) => {
+        this.$toastr.w(this.$t('condition.unsuccessful_action'));
       });
     },
   },

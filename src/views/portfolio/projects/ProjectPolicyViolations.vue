@@ -5,6 +5,19 @@
     dropdown for version is changes, the table will not update. For whatever reason, adding the toolbar fixes it.
     -->
     <div id="violationsToolbar" class="bs-table-custom-toolbar">
+      <b-button
+        id="rerun-project-evaluation-button"
+        size="md"
+        variant="outline-primary"
+        @click="rerunProjectEvaluation()"
+        v-permission="PERMISSIONS.POLICY_MANAGEMENT"
+      >
+        <span class="fa fa-refresh"></span> {{ $t('message.rerun_evaluation') }}
+      </b-button>
+      <b-tooltip target="rerun-project-evaluation-button" triggers="hover focus">{{
+        $t('message.rerun_project_evaluation_tooltip')
+      }}</b-tooltip>
+
       <c-switch
         style="margin-left: 1rem; margin-right: 0.5rem"
         id="showSuppressedViolations"
@@ -43,7 +56,7 @@ export default {
   props: {
     uuid: String,
   },
-  mixins: [bootstrapTableMixin],
+  mixins: [bootstrapTableMixin, permissionsMixin],
   components: {
     cSwitch,
     BootstrapToggle,
@@ -443,6 +456,14 @@ export default {
     initializeTooltips: function () {
       $('[data-toggle="tooltip"]').tooltip({
         trigger: 'hover',
+      });
+    },
+    rerunProjectEvaluation: function () {
+      let url = `${this.$api.BASE_URL}/${this.$api.URL_POLICY}/project/${this.uuid}/evaluate`;
+      this.axios.post(url).then((response) => {
+        this.$toastr.s(this.$t('message.policy_evaluation_requested'));
+      }).catch((error) => {
+        this.$toastr.w(this.$t('condition.unsuccessful_action'));
       });
     },
   },
